@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Inspector</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/themes.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.0/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+</head>
+<body class="theme-dark">
+
+<!-- ═══════════════════════ HEADER -->
+<header id="header">
+  <div id="header-left">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="4"  r="2.5" fill="#4f8ef7"/>
+      <circle cx="4"  cy="12" r="2.5" fill="#48bb78"/>
+      <circle cx="20" cy="12" r="2.5" fill="#48bb78"/>
+      <circle cx="12" cy="20" r="2.5" fill="#ed8936"/>
+      <line x1="12" y1="6.5" x2="4"  y2="9.5"  stroke="#4a5568" stroke-width="1.5"/>
+      <line x1="12" y1="6.5" x2="20" y2="9.5"  stroke="#4a5568" stroke-width="1.5"/>
+      <line x1="4"  y1="14.5" x2="12" y2="17.5" stroke="#4a5568" stroke-width="1.5"/>
+      <line x1="20" y1="14.5" x2="12" y2="17.5" stroke="#4a5568" stroke-width="1.5"/>
+    </svg>
+    <span id="app-title">Model Inspector</span>
+  </div>
+
+  <div id="header-center">
+    <span id="model-name">—</span>
+    <span id="framework-badge" class="badge">—</span>
+  </div>
+
+  <div id="header-right">
+    <div class="stat-pill" title="Total parameters">    <span class="stat-label">Params</span>    <span class="stat-val" id="stat-params">—</span></div>
+    <div class="stat-pill" title="Trainable parameters"><span class="stat-label">Trainable</span> <span class="stat-val" id="stat-trainable">—</span></div>
+    <div class="stat-pill" title="File size">           <span class="stat-label">Size</span>      <span class="stat-val" id="stat-size">—</span></div>
+    <div class="stat-pill" title="Layers">              <span class="stat-label">Layers</span>    <span class="stat-val" id="stat-layers">—</span></div>
+    <div class="stat-pill" title="Dominant weight precision"><span class="stat-label">Dtype</span>     <span class="stat-val" id="stat-dtype">—</span></div>
+
+    <!-- theme-picker injected by themes.js -->
+
+    <div id="font-size-controls">
+      <button class="font-btn" title="Decrease font size" onclick="adjustFontSize(-1)">A−</button>
+      <button class="font-btn" title="Increase font size" onclick="adjustFontSize(+1)">A+</button>
+    </div>
+
+    <div id="view-toggle">
+      <button class="view-btn active" id="btn-arch-view"   onclick="setView('arch')">Architecture</button>
+      <button class="view-btn"        id="btn-neuron-view" onclick="setView('neuron')">Neuron View</button>
+    </div>
+
+    <!-- Pro tools -->
+    <button class="icon-btn" title="⚡ Benchmark" onclick="runBenchmark()">⚡</button>
+    <button class="icon-btn" title="📋 Report Card" onclick="generateReport()">📋</button>
+    <button class="icon-btn" title="✂️ Pruning Candidates" onclick="showPruningModal()">✂️</button>
+    <button class="icon-btn" title="↩ Highlight skip connections" onclick="highlightSkipConnections()">↩</button>
+    <button class="icon-btn" title="∑ Math Function — full equation chain" onclick="showMathFunction()">∑</button>
+    <button class="icon-btn" title="⬇ Export PNG" onclick="exportArchPNG()">⬇</button>
+
+    <!-- Kids / story -->
+    <button class="icon-btn" id="btn-kids-mode"  title="🧩 Easy Mode"  onclick="toggleKidsMode()">🧩</button>
+    <button class="icon-btn" id="btn-story-mode" title="📖 Story Mode" onclick="toggleStoryMode()">📖</button>
+    <button class="icon-btn" title="📖 Glossary"  onclick="toggleGlossary()">🔤</button>
+    <button class="icon-btn" title="🗺️ Tour"       onclick="startTour()">🗺️</button>
+
+    <button id="btn-fit"    class="icon-btn" title="Fit to screen">⊡</button>
+    <button id="btn-layout" class="icon-btn" title="Re-run layout">↻</button>
+
+    <button id="btn-compare" class="compare-header-btn" title="⚖️ Compare multiple models side-by-side">⚖️ Compare</button>
+  </div>
+</header>
+
+<!-- Journey bar (kids mode) -->
+<div id="journey-bar" style="display:none;position:fixed;top:var(--header-h);left:0;right:0;height:4px;background:var(--bg-3);z-index:99;overflow:hidden"></div>
+
+<!-- ═══════════════════════ MAIN -->
+<div id="main">
+
+  <!-- LEFT sidebar -->
+  <aside id="sidebar">
+    <!-- Model drag-drop zone -->
+    <div id="model-drop-zone"
+         title="Drop a .pt / .onnx / .h5 / .pth model file here to switch models"
+         ondragover="event.preventDefault();this.classList.add('model-drag-over')"
+         ondragleave="this.classList.remove('model-drag-over')"
+         ondrop="handleModelDrop(event)"
+         onclick="document.getElementById('model-file-input').click()">
+      <input type="file" id="model-file-input" accept=".pt,.pth,.onnx,.h5,.pb,.keras,.tflite,.safetensors,.gguf,.xml,.param,.pkl,.pickle,.joblib,.npy,.npz,.mlmodel,.pdmodel,.bin" style="display:none" onchange="handleModelFileInput(event)"/>
+      <span id="model-drop-icon">⊕</span>
+      <span id="model-drop-label">Drop model or click</span>
+    </div>
+    <div id="sidebar-search-wrap">
+      <input id="sidebar-search" type="text" placeholder="Filter layers…" />
+      <div id="sidebar-stats"></div>
+    </div>
+    <div id="layer-list"></div>
+  </aside>
+
+  <!-- CENTER: Architecture view -->
+  <div id="arch-view" class="view-panel active">
+    <div id="cy"></div>
+    <div id="legend"></div>
+    <div id="graph-hint">Scroll to zoom · Drag to pan · Click node to inspect</div>
+  </div>
+
+  <!-- CENTER: Neuron view -->
+  <div id="neuron-view" class="view-panel">
+    <div id="neuron-toolbar">
+      <label>Scale:
+        <input type="range" id="neuron-density" min="0.5" max="4" step="0.5" value="1" oninput="updateNeuronDensity(this.value)">
+        <span id="neuron-density-val">1×</span>
+      </label>
+      <label>Show:
+        <select id="neuron-filter" onchange="rebuildNeuronView()">
+          <option value="major" selected>Major blocks</option>
+          <option value="all">All significant</option>
+          <option value="conv">Conv only</option>
+          <option value="linear">Linear only</option>
+        </select>
+      </label>
+      <span id="neuron-mode-label" class="mode-label">Drop an image below to light up active paths</span>
+    </div>
+    <div id="neuron-canvas-wrap">
+      <canvas id="neuron-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- RIGHT: Details -->
+  <aside id="details-panel">
+    <div id="details-placeholder">
+      <div class="placeholder-icon">◎</div>
+      <p>Select a layer to inspect its details.</p>
+    </div>
+    <div id="details-content" style="display:none"></div>
+  </aside>
+
+</div>
+
+<!-- ═══════════════════════ BOTTOM -->
+<div id="bottom-bar">
+  <div id="bottom-toggle" onclick="toggleBottom()">
+    <span id="bottom-toggle-label">▲  Image Inference &amp; Activation Path</span>
+  </div>
+
+  <div id="bottom-content">
+
+    <!-- Drop zone -->
+    <div id="drop-zone"
+         ondragover="event.preventDefault();this.classList.add('drag-over')"
+         ondragleave="this.classList.remove('drag-over')"
+         ondrop="handleDrop(event)"
+         onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFileInput(event)"/>
+      <div id="drop-icon">🖼</div>
+      <div id="drop-text">Drop an image or click to browse</div>
+      <div id="drop-subtext">Runs forward pass → feature maps · GradCAM · saliency · attribution path</div>
+    </div>
+
+    <!-- Inference results -->
+    <div id="inference-results" style="display:none">
+      <div id="inference-header">
+        <img id="inference-preview" src="" alt="input"/>
+        <div id="inference-meta">
+          <div id="inference-filename"></div>
+          <div id="inference-pred"></div>
+          <button id="btn-clear-inference" onclick="clearInference()">✕ Clear</button>
+        </div>
+        <div id="inference-controls">
+          <label>Feature maps:
+            <select id="fm-layer-select" onchange="renderSelectedFeatureMaps()">
+              <option value="__all__">All layers</option>
+              <option value="__selected__">Selected layer</option>
+            </select>
+          </label>
+          <button id="btn-run-attribution" onclick="runAttribution()" class="attr-btn">✦ Light up path</button>
+          <button onclick="runGradCAM(window._lastImageBlob)" class="attr-btn" style="background:linear-gradient(135deg,#f97316,#ef4444)">🔥 GradCAM</button>
+        </div>
+      </div>
+      <div id="fm-grid"></div>
+      <!-- Analysis panel (GradCAM / saliency cards injected here) -->
+    </div>
+
+  </div>
+</div>
+
+<!-- Mascot (kids mode) -->
+<div id="mascot" style="display:none;position:fixed;bottom:60px;right:16px;font-size:40px;cursor:pointer;z-index:80;flex-direction:column;align-items:center;gap:4px" onclick="startTour()" title="Click for guided tour!">
+  🤖
+  <span style="font-size:9px;color:var(--text-muted);background:var(--bg-2);padding:2px 6px;border-radius:8px;border:1px solid var(--border)">Tour?</span>
+</div>
+
+<!-- ═══════════════════════ COMPARE OVERLAY -->
+<div id="compare-overlay" class="compare-overlay cmp-hidden" role="dialog" aria-modal="true" aria-label="Model Comparison">
+
+  <!-- Header bar -->
+  <div class="cmp-header">
+    <div class="cmp-header-left">
+      <span class="cmp-title">⚖️ Model Comparison</span>
+      <span id="compare-count-badge" class="cmp-count-badge">No models</span>
+      <span id="compare-status" class="cmp-status" style="display:none"></span>
+    </div>
+    <div class="cmp-header-actions">
+      <button id="compare-add-primary-btn" class="cmp-btn-sec"
+              title="Add the currently loaded primary model">＋ Current Model</button>
+      <label class="cmp-btn-sec" title="Upload a model file for comparison">
+        ＋ Upload Model
+        <input type="file" id="compare-file-input" style="display:none"
+               multiple
+               accept=".pt,.pth,.onnx,.h5,.pb,.keras,.tflite,.safetensors,.gguf,.xml,.param,.pkl,.pickle,.joblib,.npy,.npz,.mlmodel,.pdmodel,.bin">
+      </label>
+      <button id="compare-ai-btn" class="cmp-btn-ai" disabled
+              title="Run offline deep-dive analysis — no API key required">🔍 Deep Analysis</button>
+      <button id="compare-close-btn" class="cmp-btn-close" title="Close">✕</button>
+    </div>
+  </div>
+
+  <!-- Scrollable body -->
+  <div class="cmp-body">
+
+    <!-- Empty state -->
+    <div id="compare-empty" class="cmp-empty">
+      <div class="cmp-empty-icon">⚖️</div>
+      <div class="cmp-empty-title">No models loaded for comparison</div>
+      <div class="cmp-empty-sub">
+        Click <strong>＋ Current Model</strong> to add the active model, or
+        <strong>＋ Upload Model</strong> to load additional models.
+        <br>You can compare up to 6 models simultaneously.
+      </div>
+    </div>
+
+    <!-- Model cards row -->
+    <div id="compare-cards" class="cmp-cards cmp-hidden"></div>
+
+    <!-- Metrics comparison table -->
+    <div id="compare-metrics" class="cmp-metrics-section cmp-hidden">
+      <div class="cmp-section-title">📊 Metrics Comparison
+        <span class="cmp-section-subtitle">🏆 = best value in category</span>
+      </div>
+      <div id="compare-table-wrap" class="cmp-table-wrap"></div>
+    </div>
+
+    <!-- AI Analysis panel -->
+    <div id="compare-ai-section" class="cmp-ai-section cmp-hidden">
+      <div class="cmp-section-title">
+        🔍 Deep Analysis
+        <span class="cmp-ai-model-badge">offline · no API key</span>
+      </div>
+      <div id="compare-ai-loading" class="cmp-ai-loading cmp-hidden">
+        <div class="cmp-ai-spinner"></div>
+        <span>Running analysis…</span>
+      </div>
+      <div id="compare-ai-output" class="cmp-ai-output"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()">
+  <span id="lightbox-close">✕</span>
+  <img id="lightbox-img" src="" alt=""/>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Scripts — order matters: core first, features after -->
+<script src="/static/js/app.js"></script>
+<script src="/static/js/themes.js"></script>
+<script src="/static/js/path-tracer.js"></script>
+<script src="/static/js/features-pro.js"></script>
+<script src="/static/js/features-kids.js"></script>
+<script src="/static/js/compare.js"></script>
+
+<script>
+  // Wire everything together after all scripts load
+  document.addEventListener('DOMContentLoaded', () => {
+    initThemes();
+    initKidsFeatures();
+    initCompare();
+
+    // Pre-fetch static analysis data in background
+    setTimeout(() => {
+      fetchWeightStats();
+      fetchFlops();
+      fetchDtypeInfo();
+    }, 3000);
+  });
+
+  // Store last image blob for GradCAM / re-attribution
+  window._lastImageBlob = null;
+
+  // Patch uploadImage to also run GradCAM automatically and store blob
+  const _origUploadImage = window.uploadImage;
+  window.uploadImage = async function(file) {
+    window._lastImageBlob = file;
+    await _origUploadImage(file);
+    // Update health emojis if kids mode is on
+    if (window._kidsModeActive) _addHealthEmojisToSidebar();
+    checkAchievements();
+  };
+
+  // Patch selectNode to track journey + mark explored
+  const _origSelectNode = window.selectNode;
+  window.selectNode = function(id, scrollToIt) {
+    _origSelectNode(id, scrollToIt);
+    markLayerExplored(id);
+  };
+
+  // Patch runAttribution to trigger path fetch and achievements
+  const _origRunAttribution = window.runAttribution;
+  window.runAttribution = async function() {
+    await _origRunAttribution();
+    window._pathsNeedRefetch = true;
+    await fetchAndDrawPaths();
+    checkAchievements();
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+/* ═══════════════════════════════════════════
+   Model Inspector — Theme Overrides
+   Applied via  body.theme-X  class.
+   The default dark theme is in :root (style.css);
+   every theme here overrides ALL colour tokens so
+   switching is instant with a single class swap.
+═══════════════════════════════════════════ */
+
+/* ────────────────────────────────────────
+   THEME: dark  (explicit mirror of :root)
+──────────────────────────────────────── */
+body.theme-dark {
+  --bg-0:          #0c0f18;
+  --bg-1:          #131824;
+  --bg-2:          #1a2030;
+  --bg-3:          #222a3c;
+  --bg-4:          #2a3450;
+  --border:        #2c3752;
+  --text-primary:  #e2e8f0;
+  --text-secondary:#8a9ab8;
+  --text-muted:    #445066;
+  --accent:        #4f8ef7;
+  --accent-glow:   rgba(79,142,247,.25);
+  --neuron-bg:     #0c0f18;
+  --node-bg:       #1a2030;
+}
+
+/* ────────────────────────────────────────
+   THEME: light
+──────────────────────────────────────── */
+body.theme-light {
+  --bg-0:          #f0f2f7;
+  --bg-1:          #ffffff;
+  --bg-2:          #f7f8fb;
+  --bg-3:          #e8eaf0;
+  --bg-4:          #c8ccd8;
+  --border:        #d4d8e8;
+  --text-primary:  #1a1f2e;
+  --text-secondary:#4a5270;
+  --text-muted:    #9aa0b8;
+  --accent:        #2563eb;
+  --accent-glow:   rgba(37,99,235,.15);
+  --neuron-bg:     #f0f2f7;
+  --node-bg:       #f7f8fb;
+
+  /* layer colours — vivid enough for light backgrounds */
+  --c-conv:        #2563eb;
+  --c-norm:        #16a34a;
+  --c-activation:  #d97706;
+  --c-pool:        #7c3aed;
+  --c-linear:      #0d9488;
+  --c-dropout:     #6b7280;
+  --c-upsample:    #b45309;
+  --c-merge:       #dc2626;
+  --c-other:       #475569;
+}
+
+/* Light-theme surface & scrollbar tweaks */
+body.theme-light ::-webkit-scrollbar-track { background: var(--bg-2); }
+body.theme-light ::-webkit-scrollbar-thumb { background: var(--bg-4); }
+
+body.theme-light #lightbox        { background: rgba(10,14,30,.72); }
+body.theme-light #legend           { background: rgba(255,255,255,.92); }
+body.theme-light #graph-hint       { background: rgba(200,204,216,.75); color: var(--text-secondary); }
+
+/* ────────────────────────────────────────
+   THEME: ocean  (deep-sea teal / cyan)
+──────────────────────────────────────── */
+body.theme-ocean {
+  --bg-0:          #071a20;
+  --bg-1:          #0d2530;
+  --bg-2:          #123040;
+  --bg-3:          #183c4e;
+  --bg-4:          #1e4a60;
+  --border:        #1e4a60;
+  --text-primary:  #c8edf5;
+  --text-secondary:#5ab8d4;
+  --text-muted:    #2a6070;
+  --accent:        #22d3ee;
+  --accent-glow:   rgba(34,211,238,.25);
+  --neuron-bg:     #071a20;
+  --node-bg:       #123040;
+}
+
+/* ────────────────────────────────────────
+   THEME: forest  (earthy dark green)
+──────────────────────────────────────── */
+body.theme-forest {
+  --bg-0:          #071209;
+  --bg-1:          #0c1e10;
+  --bg-2:          #122818;
+  --bg-3:          #183320;
+  --bg-4:          #1e4028;
+  --border:        #1e4028;
+  --text-primary:  #c8ecd0;
+  --text-secondary:#5ab870;
+  --text-muted:    #2a5a38;
+  --accent:        #4ade80;
+  --accent-glow:   rgba(74,222,128,.25);
+  --neuron-bg:     #071209;
+  --node-bg:       #122818;
+}
+
+/* ────────────────────────────────────────
+   THEME: catppuccin  (Mocha — warm purple)
+──────────────────────────────────────── */
+body.theme-catppuccin {
+  --bg-0:          #1e1e2e;
+  --bg-1:          #181825;
+  --bg-2:          #1e1e2e;
+  --bg-3:          #313244;
+  --bg-4:          #45475a;
+  --border:        #45475a;
+  --text-primary:  #cdd6f4;
+  --text-secondary:#bac2de;
+  --text-muted:    #6c7086;
+  --accent:        #cba6f7;
+  --accent-glow:   rgba(203,166,247,.25);
+  --neuron-bg:     #1e1e2e;
+  --node-bg:       #1e1e2e;
+
+  /* Catppuccin Mocha semantic layer colours */
+  --c-conv:        #89b4fa; /* blue   */
+  --c-norm:        #a6e3a1; /* green  */
+  --c-activation:  #fab387; /* peach  */
+  --c-pool:        #cba6f7; /* mauve  */
+  --c-linear:      #89dceb; /* sky    */
+  --c-dropout:     #6c7086; /* overlay0 */
+  --c-upsample:    #f9e2af; /* yellow */
+  --c-merge:       #f38ba8; /* red    */
+  --c-other:       #6c7086;
+}
+
+/* ────────────────────────────────────────
+   THEME: solarized  (warm cream / amber)
+──────────────────────────────────────── */
+body.theme-solarized {
+  --bg-0:          #fdf6e3;
+  --bg-1:          #eee8d5;
+  --bg-2:          #fdf6e3;
+  --bg-3:          #e5ddc8;
+  --bg-4:          #d4cbb8;
+  --border:        #c8bfaa;
+  --text-primary:  #073642;
+  --text-secondary:#586e75;
+  --text-muted:    #93a1a1;
+  --accent:        #b58900;
+  --accent-glow:   rgba(181,137,0,.2);
+  --neuron-bg:     #fdf6e3;
+  --node-bg:       #fdf6e3;
+
+  /* Solarized canonical colours */
+  --c-conv:        #268bd2;
+  --c-norm:        #2aa198;
+  --c-activation:  #cb4b16;
+  --c-pool:        #6c71c4;
+  --c-linear:      #2aa198;
+  --c-dropout:     #93a1a1;
+  --c-upsample:    #859900;
+  --c-merge:       #dc322f;
+  --c-other:       #657b83;
+}
+
+body.theme-solarized ::-webkit-scrollbar-track { background: var(--bg-3); }
+body.theme-solarized ::-webkit-scrollbar-thumb { background: var(--bg-4); }
+body.theme-solarized #lightbox  { background: rgba(7,54,66,.75); }
+body.theme-solarized #legend    { background: rgba(238,232,213,.9); }
+body.theme-solarized #graph-hint { background: rgba(212,203,184,.8); color: var(--text-secondary); }
+
+/* ────────────────────────────────────────
+   THEME: midnight  (deep purple / indigo)
+──────────────────────────────────────── */
+body.theme-midnight {
+  --bg-0:          #0a0814;
+  --bg-1:          #10091e;
+  --bg-2:          #160d28;
+  --bg-3:          #1e1438;
+  --bg-4:          #281c4c;
+  --border:        #281c4c;
+  --text-primary:  #e0deff;
+  --text-secondary:#9b94d4;
+  --text-muted:    #4a4480;
+  --accent:        #818cf8;
+  --accent-glow:   rgba(129,140,248,.25);
+  --neuron-bg:     #0a0814;
+  --node-bg:       #160d28;
+}
+
+/* ────────────────────────────────────────
+   THEME: rose  (rose gold / deep magenta)
+──────────────────────────────────────── */
+body.theme-rose {
+  --bg-0:          #1a0c10;
+  --bg-1:          #261018;
+  --bg-2:          #321520;
+  --bg-3:          #401c2c;
+  --bg-4:          #502438;
+  --border:        #502438;
+  --text-primary:  #fde4ea;
+  --text-secondary:#e8a0b4;
+  --text-muted:    #703a4a;
+  --accent:        #fb7185;
+  --accent-glow:   rgba(251,113,133,.25);
+  --neuron-bg:     #1a0c10;
+  --node-bg:       #321520;
+}
