@@ -73,8 +73,8 @@ model-inspect
 
 ## Created By
 
-Kumar Satyam
-kumarsatyam3135@gmail.com
+- Kumar Satyam
+- Email: kumarsatyam3135@gmail.com
 
 ## 📄 License
 
